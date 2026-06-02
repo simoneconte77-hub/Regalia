@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🎁 Regalia — Diario dei Doni</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a1f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Regalia">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+<!-- SEO / Social -->
+<meta name="description" content="Conserva il ricordo dei regali ricevuti durante cerimonie e compleanni">
+<meta name="author" content="Contemade">
+<link id="gfonts" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&family=Nunito:wght@300;400;500;600&family=Jost:wght@300;400;500&family=Plus+Jakarta+Sans:wght@300;400;500&family=Dancing+Script:wght@400;600&family=Josefin+Sans:wght@300;400;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf6f0;
+  --bg2: #f5ede0;
+  --accent: #c9a84c;
+  --accent-l: #e8c97a;
+  --accent-d: #9a7b2f;
+  --header-bg: #2a1f14;
+  --header-txt: #e8c97a;
+  --ink: #2a1f14;
+  --ink-l: #6b5744;
+  --card-bg: #ffffff;
+  --rose: #e8c4b2;
+  --shadow: rgba(42,31,20,0.12);
+  --radius: 16px;
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Playfair Display', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--ink); min-height: 100vh; transition: background 0.4s, color 0.4s; }
+body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse at 10% 20%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 50%), radial-gradient(ellipse at 90% 80%, color-mix(in srgb, var(--rose) 15%, transparent) 0%, transparent 50%); pointer-events:none; z-index:0; }
+main,header { position:relative; z-index:1; }
+
+/* HEADER */
+header { background: var(--header-bg); color: var(--bg); padding: 18px 32px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; box-shadow:0 4px 24px rgba(0,0,0,0.2); transition: background 0.4s; }
+.hbrand { display:flex; align-items:center; gap:12px; }
+.hbrand .logo { font-size:1.8rem; }
+.hbrand h1 { font-family: var(--font-display); font-size:1.4rem; color: var(--header-txt); transition: color 0.3s; }
+.hbrand p { font-size:0.68rem; color:rgba(255,255,255,0.4); letter-spacing:0.12em; text-transform:uppercase; }
+.hactions { display:flex; gap:7px; flex-wrap:wrap; }
+.btn-h { background:transparent; border:1px solid color-mix(in srgb, var(--accent) 50%, transparent); color:var(--header-txt); padding:6px 13px; border-radius:7px; cursor:pointer; font-size:0.76rem; font-family:var(--font-body); transition:all 0.2s; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+.btn-h:hover { background:var(--accent); border-color:var(--accent); color:var(--header-bg); }
+
+/* MAIN */
+main { max-width:1060px; margin:0 auto; padding:34px 20px; }
+.sec-title { font-family:var(--font-display); font-size:1.3rem; color:var(--ink); margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid color-mix(in srgb, var(--accent) 30%, transparent); display:flex; align-items:center; justify-content:space-between; }
+
+/* EVENTS GRID */
+.ev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+.ev-card { background:var(--card-bg); border-radius:var(--radius); padding:20px; cursor:pointer; border:1.5px solid transparent; box-shadow:0 2px 14px var(--shadow); transition:all 0.25s; position:relative; overflow:hidden; }
+.ev-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent-l)); opacity:0; transition:opacity 0.25s; }
+.ev-card:hover { border-color:var(--accent-l); transform:translateY(-2px); box-shadow:0 8px 28px var(--shadow); }
+.ev-card:hover::before { opacity:1; }
+.ev-card .eemoji { font-size:2rem; margin-bottom:8px; }
+.ev-card h3 { font-family:var(--font-display); font-size:1.1rem; margin-bottom:4px; }
+.ev-card .edate { font-size:0.76rem; color:var(--ink-l); margin-bottom:7px; }
+.ev-card .edesc { font-size:0.8rem; color:var(--ink-l); line-height:1.5; margin-bottom:11px; }
+.ev-card .estats { display:flex; gap:7px; flex-wrap:wrap; }
+.pill { background:var(--bg2); padding:3px 10px; border-radius:20px; font-size:0.7rem; color:var(--ink-l); font-weight:500; }
+.cactions { position:absolute; top:10px; right:10px; display:flex; gap:4px; opacity:0; transition:opacity 0.2s; }
+.ev-card:hover .cactions, .gift-card:hover .cactions { opacity:1; }
+.cbtn { width:25px; height:25px; border-radius:6px; border:none; cursor:pointer; font-size:0.72rem; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+.cbtn.e { background:var(--bg2); color:var(--accent-d); }
+.cbtn.d { background:#fee; color:#c0392b; }
+.cbtn:hover { transform:scale(1.12); }
+.add-card { background:transparent; border:2px dashed color-mix(in srgb,var(--accent) 35%,transparent); border-radius:var(--radius); padding:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; color:var(--ink-l); font-size:0.83rem; transition:all 0.25s; min-height:130px; }
+.add-card:hover { border-color:var(--accent); color:var(--accent-d); background:color-mix(in srgb,var(--accent) 4%,transparent); }
+.add-card .plus { font-size:1.7rem; color:var(--accent); }
+
+/* EMPTY */
+.empty { text-align:center; padding:65px 24px; color:var(--ink-l); }
+.empty .bi { font-size:3.2rem; margin-bottom:12px; }
+.empty h2 { font-family:var(--font-display); font-size:1.35rem; margin-bottom:5px; color:var(--ink); }
+.empty p { font-size:0.83rem; }
+
+/* MODAL */
+.overlay { position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(5px); z-index:200; display:none; align-items:center; justify-content:center; padding:14px; }
+.overlay.open { display:flex; }
+.modal { background:var(--card-bg); border-radius:20px; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,0.25); animation:slideUp 0.27s ease; }
+@keyframes slideUp { from{transform:translateY(26px);opacity:0} to{transform:translateY(0);opacity:1} }
+.mhdr { padding:20px 24px 0; display:flex; align-items:center; justify-content:space-between; }
+.mhdr h2 { font-family:var(--font-display); font-size:1.25rem; color:var(--ink); }
+.mc { width:32px; height:32px; border-radius:8px; border:none; background:var(--bg2); cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; color:var(--ink-l); transition:all 0.15s; }
+.mc:hover { background:#fee; color:#c0392b; }
+.mbody { padding:20px 24px 24px; }
+.fg { margin-bottom:15px; }
+.fg label { display:block; font-size:0.73rem; font-weight:500; color:var(--ink-l); margin-bottom:5px; letter-spacing:0.06em; text-transform:uppercase; }
+.fg input,.fg textarea { width:100%; padding:9px 12px; border:1.5px solid color-mix(in srgb,var(--accent) 25%,#ddd); border-radius:9px; font-family:var(--font-body); font-size:0.87rem; color:var(--ink); background:var(--bg); transition:border-color 0.2s; outline:none; }
+.fg input:focus,.fg textarea:focus { border-color:var(--accent); background:white; }
+.fg textarea { resize:vertical; min-height:70px; }
+.emoji-row { display:flex; gap:6px; flex-wrap:wrap; }
+.ebtn { width:38px; height:38px; border-radius:8px; border:1.5px solid color-mix(in srgb,var(--accent) 25%,#ddd); background:var(--bg); font-size:1.15rem; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center; }
+.ebtn:hover,.ebtn.active { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); transform:scale(1.08); }
+.btn-primary { background:var(--header-bg); color:var(--accent-l); border:none; padding:11px 22px; border-radius:9px; font-family:var(--font-body); font-size:0.87rem; font-weight:500; cursor:pointer; transition:all 0.2s; width:100%; margin-top:5px; }
+.btn-primary:hover { background:var(--accent-d); color:white; }
+
+/* DETAIL VIEW */
+#detail-view { display:none; }
+#detail-view.open { display:block; }
+#list-view.hidden { display:none; }
+.back-btn { display:inline-flex; align-items:center; gap:7px; background:none; border:none; color:var(--ink-l); font-family:var(--font-body); font-size:0.87rem; cursor:pointer; margin-bottom:20px; padding:6px 0; transition:color 0.2s; }
+.back-btn:hover { color:var(--accent-d); }
+.det-hdr { background:var(--header-bg); border-radius:18px; padding:26px 28px; color:white; margin-bottom:26px; position:relative; overflow:hidden; transition:background 0.4s; }
+.det-hdr::after { content:''; position:absolute; bottom:-16px; right:-16px; width:100px; height:100px; background:var(--accent); border-radius:50%; opacity:0.09; }
+.det-hdr .dh-e { font-size:2.6rem; margin-bottom:9px; }
+.det-hdr h2 { font-family:var(--font-display); font-size:1.7rem; color:var(--header-txt); margin-bottom:4px; transition:color 0.3s; }
+.det-hdr .dh-d { font-size:0.78rem; color:rgba(255,255,255,0.55); margin-bottom:7px; }
+.det-hdr .dh-desc { font-size:0.87rem; color:rgba(255,255,255,0.78); line-height:1.6; }
+.gtoolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.gifts-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.gift-card { background:var(--card-bg); border-radius:var(--radius); overflow:hidden; box-shadow:0 2px 10px var(--shadow); border:1.5px solid transparent; transition:all 0.25s; position:relative; }
+.gift-card:hover { border-color:var(--accent-l); transform:translateY(-2px); box-shadow:0 8px 22px var(--shadow); }
+.gift-photo { width:100%; height:165px; object-fit:cover; display:block; }
+.gift-ph { width:100%; height:165px; background:linear-gradient(135deg,var(--bg2),var(--rose)); display:flex; align-items:center; justify-content:center; font-size:2.6rem; }
+.gift-info { padding:13px; }
+.gift-info h4 { font-family:var(--font-display); font-size:1rem; margin-bottom:3px; }
+.gift-from { font-size:0.75rem; color:var(--ink-l); }
+.gift-note { font-size:0.75rem; color:var(--ink-l); margin-top:5px; line-height:1.5; font-style:italic; }
+.gift-card .cactions { position:absolute; top:8px; right:8px; z-index:2; }
+
+/* PHOTO */
+.photo-area { border:2px dashed color-mix(in srgb,var(--accent) 30%,#ddd); border-radius:9px; padding:16px; text-align:center; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+.photo-area:hover { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 4%,transparent); }
+.photo-area input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.photo-area .ui { font-size:1.7rem; margin-bottom:5px; }
+.photo-area p { font-size:0.76rem; color:var(--ink-l); }
+#g-preview { width:100%; max-height:170px; object-fit:cover; border-radius:8px; margin-top:8px; display:none; }
+
+/* ══════════════════════════════
+   SETTINGS PANEL
+══════════════════════════════ */
+#settings-view { display:none; }
+#settings-view.open { display:block; }
+
+.settings-section { margin-bottom:36px; }
+.settings-section h3 { font-family:var(--font-display); font-size:1.1rem; color:var(--ink); margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid color-mix(in srgb,var(--accent) 20%,transparent); display:flex; align-items:center; gap:8px; }
+
+/* FONT GRID */
+.font-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+.font-opt { border:2px solid color-mix(in srgb,var(--accent) 20%,#ddd); border-radius:12px; padding:14px 16px; cursor:pointer; transition:all 0.2s; background:var(--card-bg); }
+.font-opt:hover { border-color:var(--accent-l); background:color-mix(in srgb,var(--accent) 5%,white); }
+.font-opt.active { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%,white); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent); }
+.font-opt .fo-display { font-size:1.3rem; margin-bottom:3px; }
+.font-opt .fo-body { font-size:0.78rem; color:var(--ink-l); margin-bottom:6px; }
+.font-opt .fo-label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent-d); font-weight:600; }
+.font-opt .fo-check { float:right; color:var(--accent); font-size:1rem; display:none; }
+.font-opt.active .fo-check { display:inline; }
+
+/* COLOR GRID */
+.color-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+.color-opt { border:2px solid transparent; border-radius:12px; overflow:hidden; cursor:pointer; transition:all 0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.08); }
+.color-opt:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.14); }
+.color-opt.active { border-color: #555; box-shadow:0 0 0 3px rgba(0,0,0,0.15); }
+.co-swatch { height:64px; display:flex; align-items:center; justify-content:center; gap:6px; }
+.co-dot { width:20px; height:20px; border-radius:50%; border:2px solid rgba(255,255,255,0.5); }
+.co-info { background:white; padding:9px 12px; display:flex; justify-content:space-between; align-items:center; }
+.co-name { font-size:0.75rem; font-weight:500; color:#333; }
+.co-check { color:var(--accent); font-size:0.9rem; display:none; }
+.color-opt.active .co-check { display:inline; }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--header-bg); color:var(--accent-l); padding:9px 20px; border-radius:40px; font-size:0.8rem; z-index:500; transition:transform 0.3s; pointer-events:none; white-space:nowrap; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg2); }
+::-webkit-scrollbar-thumb { background:var(--accent-l); border-radius:3px; }
+
+/* ABOUT CARD */
+.about-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  box-shadow: 0 2px 14px var(--shadow);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.about-logo { font-size: 3.2rem; flex-shrink: 0; }
+.about-body { flex: 1; min-width: 180px; }
+.about-body h2 { font-family: var(--font-display); font-size: 1.8rem; color: var(--ink); margin-bottom: 2px; }
+.about-body .about-tagline { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-d); font-weight: 600; margin-bottom: 14px; }
+.about-meta { display: flex; flex-direction: column; gap: 7px; }
+.about-row { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--ink-l); }
+.about-row strong { color: var(--ink); font-weight: 600; min-width: 80px; }
+.about-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--bg2); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); color: var(--accent-d); padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; }
+.about-divider { height: 1px; background: color-mix(in srgb, var(--accent) 15%, transparent); margin: 16px 0; }
+.about-desc { font-size: 0.83rem; color: var(--ink-l); line-height: 1.65; }
+
+@media(max-width:540px) {
+  header { padding:12px 14px; }
+  main { padding:18px 12px; }
+  .det-hdr { padding:18px 18px; }
+  .btn-h span { display:none; }
+  .font-grid { grid-template-columns:1fr 1fr; }
+  .color-grid { grid-template-columns:1fr 1fr; }
+  .about-card { flex-direction: column; gap: 14px; padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hbrand">
+    <span class="logo">🎁</span>
+    <div>
+      <h1>Regalia</h1>
+      <p>Diario dei Doni</p>
+    </div>
+  </div>
+  <div class="hactions">
+    <button class="btn-h" onclick="exportData()">⬆ <span>Esporta</span></button>
+    <button class="btn-h" onclick="document.getElementById('imp').click()">⬇ <span>Importa</span></button>
+    <button class="btn-h" onclick="openSettings()">⚙️ <span>Impostazioni</span></button>
+    <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<main>
+
+  <!-- LIST VIEW -->
+  <div id="list-view">
+    <div class="sec-title">
+      <span>I tuoi avvenimenti</span>
+      <button class="btn-h" style="border-color:var(--accent);color:var(--accent-d)" onclick="openNewEvent()">+ Nuovo</button>
+    </div>
+    <div class="ev-grid" id="ev-grid"></div>
+  </div>
+
+  <!-- DETAIL VIEW -->
+  <div id="detail-view">
+    <button class="back-btn" onclick="goBack()">← Tutti gli avvenimenti</button>
+    <div class="det-hdr" id="det-hdr"></div>
+    <div class="gtoolbar">
+      <div class="sec-title" style="margin:0;border:none;padding:0">🎀 Regali</div>
+      <button class="btn-h" style="border-color:var(--accent);color:var(--accent-d)" onclick="openNewGift()">+ Aggiungi regalo</button>
+    </div>
+    <div class="gifts-grid" id="gifts-grid"></div>
+    <div id="gifts-empty" style="display:none" class="empty">
+      <div class="bi">🎀</div><h2>Nessun regalo ancora</h2><p>Aggiungi il primo regalo!</p>
+    </div>
+  </div>
+
+  <!-- SETTINGS VIEW -->
+  <div id="settings-view">
+    <button class="back-btn" onclick="closeSettings()">← Indietro</button>
+    <div class="sec-title" style="margin-bottom:28px">⚙️ Impostazioni</div>
+
+    <!-- FONT -->
+    <div class="settings-section">
+      <h3>🔤 Stile tipografico</h3>
+      <div class="font-grid" id="font-grid"></div>
+    </div>
+
+    <!-- COLORS -->
+    <div class="settings-section">
+      <h3>🎨 Tema colori</h3>
+      <div class="color-grid" id="color-grid"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="settings-section">
+      <h3>ℹ️ Informazioni</h3>
+      <div class="about-card">
+        <div class="about-logo">🎁</div>
+        <div class="about-body">
+          <h2>Regalia</h2>
+          <div class="about-tagline">Diario dei Doni</div>
+          <div class="about-meta">
+            <div class="about-row">
+              <strong>Sviluppato da</strong>
+              <span>Contemade</span>
+            </div>
+            <div class="about-row">
+              <strong>Versione</strong>
+              <span class="about-badge">✦ v1.0.0</span>
+            </div>
+            <div class="about-row">
+              <strong>Data</strong>
+              <span>Giugno 2026</span>
+            </div>
+          </div>
+          <div class="about-divider"></div>
+          <div class="about-desc">
+            Regalia è un'app per conservare il ricordo dei regali ricevuti durante cerimonie, compleanni e occasioni speciali. Salva foto, nomi e dediche — tutti i tuoi doni in un unico posto.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL EVENTO -->
+<div class="overlay" id="ev-modal">
+  <div class="modal">
+    <div class="mhdr"><h2 id="ev-mt">Nuovo avvenimento</h2><button class="mc" onclick="closeModal('ev-modal')">✕</button></div>
+    <div class="mbody">
+      <div class="fg">
+        <label>Icona</label>
+        <div class="emoji-row">
+          <button class="ebtn active" data-e="🎂" onclick="selEmoji(this)">🎂</button>
+          <button class="ebtn" data-e="💍" onclick="selEmoji(this)">💍</button>
+          <button class="ebtn" data-e="🎊" onclick="selEmoji(this)">🎊</button>
+          <button class="ebtn" data-e="🎓" onclick="selEmoji(this)">🎓</button>
+          <button class="ebtn" data-e="👶" onclick="selEmoji(this)">👶</button>
+          <button class="ebtn" data-e="🏠" onclick="selEmoji(this)">🏠</button>
+          <button class="ebtn" data-e="🎉" onclick="selEmoji(this)">🎉</button>
+          <button class="ebtn" data-e="❤️" onclick="selEmoji(this)">❤️</button>
+        </div>
+      </div>
+      <div class="fg"><label>Nome *</label><input id="ev-name" type="text" placeholder="Es. Compleanno di Marco"></div>
+      <div class="fg"><label>Data *</label><input id="ev-date" type="date"></div>
+      <div class="fg"><label>Descrizione</label><textarea id="ev-desc" placeholder="Note..."></textarea></div>
+      <button class="btn-primary" onclick="saveEvent()">Salva avvenimento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGALO -->
+<div class="overlay" id="g-modal">
+  <div class="modal">
+    <div class="mhdr"><h2 id="g-mt">Nuovo regalo</h2><button class="mc" onclick="closeModal('g-modal')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label>Nome regalo *</label><input id="g-name" type="text" placeholder="Es. Libro, Profumo..."></div>
+      <div class="fg"><label>Donato da *</label><input id="g-from" type="text" placeholder="Nome del donatore"></div>
+      <div class="fg"><label>Note</label><textarea id="g-note" placeholder="Descrizione, negozio..."></textarea></div>
+      <div class="fg">
+        <label>Foto</label>
+        <div class="photo-area">
+          <input type="file" id="g-photo" accept="image/*" capture="environment" onchange="previewPhoto(event)">
+          <div class="ui">📷</div>
+          <p>Scatta foto o scegli dalla galleria</p>
+          <img id="g-preview" alt="Anteprima">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveGift()">Salva regalo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// FONT DEFINITIONS
+// ══════════════════════════════════════
+const FONTS = [
+  { id:'playfair', label:'Classico Elegante', display:"'Playfair Display', serif", body:"'DM Sans', sans-serif", sample:'Elegante', sampleBody:'Moderno' },
+  { id:'cormorant', label:'Romantico Raffinato', display:"'Cormorant Garamond', serif", body:"'Outfit', sans-serif", sample:'Romantico', sampleBody:'Leggero' },
+  { id:'lora', label:'Caldo Letterario', display:"'Lora', serif", body:"'Plus Jakarta Sans', sans-serif", sample:'Letterario', sampleBody:'Leggibile' },
+  { id:'crimson', label:'Tradizione Viva', display:"'Crimson Pro', serif", body:"'Jost', sans-serif", sample:'Tradizione', sampleBody:'Pulito' },
+  { id:'dancing', label:'Festoso Corsivo', display:"'Dancing Script', cursive", body:"'Nunito', sans-serif", sample:'Festoso', sampleBody:'Amichevole' },
+  { id:'josefin', label:'Minimalismo Geometrico', display:"'Josefin Sans', sans-serif", body:"'DM Sans', sans-serif", sample:'Minimal', sampleBody:'Preciso' },
+  { id:'outfit', label:'Contemporaneo Fresh', display:"'Outfit', sans-serif", body:"'Outfit', sans-serif", sample:'Fresco', sampleBody:'Contemporaneo' },
+  { id:'nunito', label:'Rotondo Amichevole', display:"'Nunito', sans-serif", body:"'Nunito', sans-serif", sample:'Rotondo', sampleBody:'Accogliente' },
+  { id:'jakarta', label:'Moderno Tecnico', display:"'Plus Jakarta Sans', sans-serif", body:"'Plus Jakarta Sans', sans-serif", sample:'Moderno', sampleBody:'Tecnico' },
+  { id:'jost', label:'Europeo Minimal', display:"'Jost', sans-serif", body:"'Jost', sans-serif", sample:'Europeo', sampleBody:'Essenziale' },
+];
+
+// ══════════════════════════════════════
+// COLOR THEME DEFINITIONS
+// ══════════════════════════════════════
+const THEMES = [
+  {
+    id:'oro', label:'Oro Antico', dots:['#faf6f0','#c9a84c','#2a1f14'],
+    vars:{ '--bg':'#faf6f0','--bg2':'#f5ede0','--accent':'#c9a84c','--accent-l':'#e8c97a','--accent-d':'#9a7b2f','--header-bg':'#2a1f14','--header-txt':'#e8c97a','--ink':'#2a1f14','--ink-l':'#6b5744','--card-bg':'#ffffff','--rose':'#e8c4b2','--shadow':'rgba(42,31,20,0.12)' }
+  },
+  {
+    id:'rosa', label:'Rosa Cipria', dots:['#fdf6f8','#d4828f','#3d1f26'],
+    vars:{ '--bg':'#fdf6f8','--bg2':'#f7e8ec','--accent':'#d4828f','--accent-l':'#e8a8b2','--accent-d':'#a0525e','--header-bg':'#3d1f26','--header-txt':'#f0b8c0','--ink':'#3d1f26','--ink-l':'#7a4a52','--card-bg':'#ffffff','--rose':'#f0d0d5','--shadow':'rgba(61,31,38,0.11)' }
+  },
+  {
+    id:'salvia', label:'Verde Salvia', dots:['#f4f8f5','#5e9e7e','#1a2e24'],
+    vars:{ '--bg':'#f4f8f5','--bg2':'#e4f0e9','--accent':'#5e9e7e','--accent-l':'#88bfa0','--accent-d':'#3a7059','--header-bg':'#1a2e24','--header-txt':'#94caa8','--ink':'#1a2e24','--ink-l':'#4a6e58','--card-bg':'#ffffff','--rose':'#c8e4d4','--shadow':'rgba(26,46,36,0.11)' }
+  },
+  {
+    id:'cielo', label:'Azzurro Cielo', dots:['#f3f7fd','#5b8dd9','#1a2540'],
+    vars:{ '--bg':'#f3f7fd','--bg2':'#e2ecf8','--accent':'#5b8dd9','--accent-l':'#88afe8','--accent-d':'#3366b8','--header-bg':'#1a2540','--header-txt':'#90b8f0','--ink':'#1a2540','--ink-l':'#445578','--card-bg':'#ffffff','--rose':'#c0d5f5','--shadow':'rgba(26,37,64,0.11)' }
+  },
+  {
+    id:'lavanda', label:'Lavanda Soft', dots:['#f7f5fd','#8b72be','#2a1f42'],
+    vars:{ '--bg':'#f7f5fd','--bg2':'#ede8f8','--accent':'#8b72be','--accent-l':'#b09ed8','--accent-d':'#634e9a','--header-bg':'#2a1f42','--header-txt':'#c0aaee','--ink':'#2a1f42','--ink-l':'#5e4e78','--card-bg':'#ffffff','--rose':'#d8cef5','--shadow':'rgba(42,31,66,0.11)' }
+  },
+  {
+    id:'terra', label:'Terra Bruciata', dots:['#faf4ef','#c2602a','#2c1810'],
+    vars:{ '--bg':'#faf4ef','--bg2':'#f2e6db','--accent':'#c2602a','--accent-l':'#e08855','--accent-d':'#903e14','--header-bg':'#2c1810','--header-txt':'#e8a070','--ink':'#2c1810','--ink-l':'#6e4030','--card-bg':'#ffffff','--rose':'#f0c8a8','--shadow':'rgba(44,24,16,0.12)' }
+  },
+  {
+    id:'notte', label:'Notte Blu', dots:['#f0f2f8','#4a7fc1','#0d1b3e'],
+    vars:{ '--bg':'#f0f2f8','--bg2':'#dde4f0','--accent':'#4a7fc1','--accent-l':'#7aa8e0','--accent-d':'#2a5a9a','--header-bg':'#0d1b3e','--header-txt':'#82b0e8','--ink':'#0d1b3e','--ink-l':'#3a507a','--card-bg':'#ffffff','--rose':'#b8cef0','--shadow':'rgba(13,27,62,0.12)' }
+  },
+  {
+    id:'menta', label:'Menta Fresca', dots:['#f2faf7','#3aad82','#103d2a'],
+    vars:{ '--bg':'#f2faf7','--bg2':'#d8f0e6','--accent':'#3aad82','--accent-l':'#6eccaa','--accent-d':'#1e8060','--header-bg':'#103d2a','--header-txt':'#7dd8aa','--ink':'#103d2a','--ink-l':'#3a6a52','--card-bg':'#ffffff','--rose':'#b0e8d0','--shadow':'rgba(16,61,42,0.11)' }
+  },
+  {
+    id:'pesca', label:'Pesca & Corallo', dots:['#fdf8f4','#e8835a','#3a1f10'],
+    vars:{ '--bg':'#fdf8f4','--bg2':'#faede4','--accent':'#e8835a','--accent-l':'#f0a882','--accent-d':'#b85830','--header-bg':'#3a1f10','--header-txt':'#f0a882','--ink':'#3a1f10','--ink-l':'#7a4a30','--card-bg':'#ffffff','--rose':'#f8d0b8','--shadow':'rgba(58,31,16,0.12)' }
+  },
+  {
+    id:'grafite', label:'Grafite Moderno', dots:['#f5f5f7','#888888','#1a1a1a'],
+    vars:{ '--bg':'#f5f5f7','--bg2':'#ebebed','--accent':'#888888','--accent-l':'#aaaaaa','--accent-d':'#555555','--header-bg':'#1a1a1a','--header-txt':'#cccccc','--ink':'#1a1a1a','--ink-l':'#555555','--card-bg':'#ffffff','--rose':'#dddddd','--shadow':'rgba(0,0,0,0.10)' }
+  },
+];
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let db = JSON.parse(localStorage.getItem('regalo_v3') || '{"events":[]}');
+let prefs = JSON.parse(localStorage.getItem('regalo_prefs') || '{"font":"playfair","theme":"oro"}');
+let curEv=null, editEv=null, editG=null, selEmojiVal='🎂', photoData=null;
+
+const saveDB = () => localStorage.setItem('regalo_v3', JSON.stringify(db));
+const savePrefs = () => localStorage.setItem('regalo_prefs', JSON.stringify(prefs));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmtDate = d => { if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; };
+
+// ══════════════════════════════════════
+// APPLY THEME / FONT
+// ══════════════════════════════════════
+function applyTheme(id) {
+  const t = THEMES.find(x=>x.id===id); if(!t) return;
+  const r = document.documentElement.style;
+  Object.entries(t.vars).forEach(([k,v]) => r.setProperty(k,v));
+  prefs.theme = id; savePrefs();
+}
+
+function applyFont(id) {
+  const f = FONTS.find(x=>x.id===id); if(!f) return;
+  document.documentElement.style.setProperty('--font-body', f.body);
+  document.documentElement.style.setProperty('--font-display', f.display);
+  prefs.font = id; savePrefs();
+}
+
+// ══════════════════════════════════════
+// SETTINGS RENDER
+// ══════════════════════════════════════
+function renderFontGrid() {
+  const g = document.getElementById('font-grid');
+  g.innerHTML = FONTS.map(f => `
+    <div class="font-opt ${prefs.font===f.id?'active':''}" onclick="selectFont('${f.id}')">
+      <span class="fo-check">✓</span>
+      <div class="fo-display" style="font-family:${f.display}">${f.sample}</div>
+      <div class="fo-body" style="font-family:${f.body}">${f.sampleBody} — corpo testo</div>
+      <div class="fo-label">${f.label}</div>
+    </div>`).join('');
+}
+
+function renderColorGrid() {
+  const g = document.getElementById('color-grid');
+  g.innerHTML = THEMES.map(t => `
+    <div class="color-opt ${prefs.theme===t.id?'active':''}" onclick="selectTheme('${t.id}')">
+      <div class="co-swatch" style="background:${t.vars['--header-bg']}">
+        ${t.dots.map(c=>`<div class="co-dot" style="background:${c}"></div>`).join('')}
+      </div>
+      <div class="co-info">
+        <span class="co-name">${t.label}</span>
+        <span class="co-check">✓</span>
+      </div>
+    </div>`).join('');
+}
+
+function selectFont(id) {
+  applyFont(id);
+  document.querySelectorAll('.font-opt').forEach(el => el.classList.toggle('active', el.onclick.toString().includes(`'${id}'`)));
+  renderFontGrid();
+  showToast('🔤 Font aggiornato!');
+}
+
+function selectTheme(id) {
+  applyTheme(id);
+  document.querySelectorAll('.color-opt').forEach(el => el.classList.toggle('active', el.onclick.toString().includes(`'${id}'`)));
+  renderColorGrid();
+  showToast('🎨 Tema aggiornato!');
+}
+
+function openSettings() {
+  renderFontGrid();
+  renderColorGrid();
+  document.getElementById('list-view').classList.add('hidden');
+  document.getElementById('detail-view').classList.remove('open');
+  document.getElementById('settings-view').classList.add('open');
+  window.scrollTo(0,0);
+}
+
+function closeSettings() {
+  document.getElementById('settings-view').classList.remove('open');
+  document.getElementById('list-view').classList.remove('hidden');
+  renderEvents();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+// RENDER EVENTS
+// ══════════════════════════════════════
+function renderEvents() {
+  const g = document.getElementById('ev-grid');
+  g.innerHTML = '';
+  if (!db.events.length) {
+    g.innerHTML = `<div style="grid-column:1/-1"><div class="empty"><div class="bi">🎁</div><h2>Nessun avvenimento</h2><p>Crea il tuo primo avvenimento.</p><br><button class="btn-primary" style="max-width:190px;margin:0 auto" onclick="openNewEvent()">Crea avvenimento</button></div></div>`;
+    return;
+  }
+  db.events.forEach(ev => {
+    const gifts=ev.gifts||[], photos=gifts.filter(g=>g.photo).length;
+    const c=document.createElement('div'); c.className='ev-card';
+    c.innerHTML=`<div class="cactions"><button class="cbtn e" onclick="openEditEv('${ev.id}',event)">✏️</button><button class="cbtn d" onclick="delEvent('${ev.id}',event)">🗑</button></div><div class="eemoji">${ev.emoji}</div><h3>${esc(ev.name)}</h3><div class="edate">📅 ${fmtDate(ev.date)}</div>${ev.desc?`<div class="edesc">${esc(ev.desc)}</div>`:''}<div class="estats"><span class="pill">🎁 ${gifts.length} regali</span>${photos?`<span class="pill">📷 ${photos} foto</span>`:''}</div>`;
+    c.addEventListener('click',()=>openEvent(ev.id));
+    g.appendChild(c);
+  });
+  const a=document.createElement('div'); a.className='add-card'; a.innerHTML='<span class="plus">+</span><span>Nuovo avvenimento</span>'; a.onclick=openNewEvent; g.appendChild(a);
+}
+
+function renderGifts(eid) {
+  const ev=db.events.find(e=>e.id===eid); if(!ev) return;
+  document.getElementById('det-hdr').innerHTML=`<div class="dh-e">${ev.emoji}</div><h2>${esc(ev.name)}</h2><div class="dh-d">📅 ${fmtDate(ev.date)}</div>${ev.desc?`<div class="dh-desc">${esc(ev.desc)}</div>`:''}`;
+  const grid=document.getElementById('gifts-grid'),empty=document.getElementById('gifts-empty'),gifts=ev.gifts||[];
+  grid.innerHTML='';
+  if(!gifts.length){empty.style.display='block';grid.style.display='none';return;}
+  empty.style.display='none'; grid.style.display='grid';
+  gifts.forEach(g=>{
+    const c=document.createElement('div'); c.className='gift-card';
+    c.innerHTML=`<div class="cactions"><button class="cbtn e" onclick="openEditGift('${g.id}')">✏️</button><button class="cbtn d" onclick="delGift('${g.id}')">🗑</button></div>${g.photo?`<img class="gift-photo" src="${g.photo}" loading="lazy">`:'<div class="gift-ph">🎁</div>'}<div class="gift-info"><h4>${esc(g.name)}</h4><div class="gift-from">👤 ${esc(g.from)}</div>${g.note?`<div class="gift-note">"${esc(g.note)}"</div>`:''}</div>`;
+    grid.appendChild(c);
+  });
+}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function openEvent(id){curEv=id;document.getElementById('list-view').classList.add('hidden');document.getElementById('detail-view').classList.add('open');renderGifts(id);window.scrollTo(0,0);}
+function goBack(){curEv=null;document.getElementById('detail-view').classList.remove('open');document.getElementById('list-view').classList.remove('hidden');renderEvents();window.scrollTo(0,0);}
+
+// ══════════════════════════════════════
+// EVENTS CRUD
+// ══════════════════════════════════════
+function openNewEvent(){editEv=null;selEmojiVal='🎂';document.getElementById('ev-mt').textContent='Nuovo avvenimento';document.getElementById('ev-name').value='';document.getElementById('ev-date').value=new Date().toISOString().split('T')[0];document.getElementById('ev-desc').value='';document.querySelectorAll('.ebtn').forEach(b=>b.classList.toggle('active',b.dataset.e==='🎂'));openModal('ev-modal');}
+function openEditEv(id,e){e.stopPropagation();const ev=db.events.find(x=>x.id===id);if(!ev)return;editEv=id;selEmojiVal=ev.emoji;document.getElementById('ev-mt').textContent='Modifica avvenimento';document.getElementById('ev-name').value=ev.name;document.getElementById('ev-date').value=ev.date;document.getElementById('ev-desc').value=ev.desc||'';document.querySelectorAll('.ebtn').forEach(b=>b.classList.toggle('active',b.dataset.e===ev.emoji));openModal('ev-modal');}
+function saveEvent(){
+  const name=document.getElementById('ev-name').value.trim(),date=document.getElementById('ev-date').value;
+  if(!name||!date){showToast('⚠️ Compila nome e data');return;}
+  if(editEv){const ev=db.events.find(x=>x.id===editEv);if(ev){ev.name=name;ev.date=date;ev.emoji=selEmojiVal;ev.desc=document.getElementById('ev-desc').value.trim();}}
+  else db.events.unshift({id:uid(),emoji:selEmojiVal,name,date,desc:document.getElementById('ev-desc').value.trim(),gifts:[]});
+  saveDB();closeModal('ev-modal');curEv?renderGifts(curEv):renderEvents();showToast(editEv?'✅ Aggiornato':'🎉 Avvenimento creato!');
+}
+function delEvent(id,e){e.stopPropagation();if(!confirm('Eliminare avvenimento e tutti i regali?'))return;db.events=db.events.filter(x=>x.id!==id);saveDB();renderEvents();showToast('🗑 Eliminato');}
+
+// ══════════════════════════════════════
+// GIFTS CRUD
+// ══════════════════════════════════════
+function openNewGift(){editG=null;photoData=null;document.getElementById('g-mt').textContent='Nuovo regalo';['g-name','g-from','g-note'].forEach(i=>document.getElementById(i).value='');document.getElementById('g-preview').style.display='none';document.getElementById('g-photo').value='';openModal('g-modal');}
+function openEditGift(id){const ev=db.events.find(e=>e.id===curEv),g=ev?.gifts?.find(x=>x.id===id);if(!g)return;editG=id;photoData=g.photo||null;document.getElementById('g-mt').textContent='Modifica regalo';document.getElementById('g-name').value=g.name;document.getElementById('g-from').value=g.from;document.getElementById('g-note').value=g.note||'';const p=document.getElementById('g-preview');if(g.photo){p.src=g.photo;p.style.display='block';}else p.style.display='none';openModal('g-modal');}
+function saveGift(){
+  const name=document.getElementById('g-name').value.trim(),from=document.getElementById('g-from').value.trim();
+  if(!name||!from){showToast('⚠️ Compila nome e donatore');return;}
+  const ev=db.events.find(e=>e.id===curEv);if(!ev)return;ev.gifts=ev.gifts||[];
+  if(editG){const g=ev.gifts.find(x=>x.id===editG);if(g){g.name=name;g.from=from;g.note=document.getElementById('g-note').value.trim();g.photo=photoData;}}
+  else ev.gifts.push({id:uid(),name,from,note:document.getElementById('g-note').value.trim(),photo:photoData});
+  saveDB();closeModal('g-modal');renderGifts(curEv);showToast(editG?'✅ Regalo aggiornato':'🎁 Regalo aggiunto!');
+}
+function delGift(id){if(!confirm('Eliminare regalo?'))return;const ev=db.events.find(e=>e.id===curEv);if(!ev)return;ev.gifts=ev.gifts.filter(g=>g.id!==id);saveDB();renderGifts(curEv);showToast('🗑 Eliminato');}
+
+// ══════════════════════════════════════
+// MISC
+// ══════════════════════════════════════
+function previewPhoto(event){const f=event.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{photoData=e.target.result;const p=document.getElementById('g-preview');p.src=photoData;p.style.display='block';};r.readAsDataURL(f);}
+function selEmoji(btn){document.querySelectorAll('.ebtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');selEmojiVal=btn.dataset.e;}
+function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`regalo_${new Date().toISOString().split('T')[0]}.json`;a.click();showToast('⬆ Esportato!');}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.events)throw 0;if(confirm(`Importare ${d.events.length} avvenimenti? I dati attuali saranno sostituiti.`)){db=d;saveDB();goBack();renderEvents();showToast('⬇ Importato!');}}catch{showToast('❌ File non valido');}e.target.value='';};r.readAsText(f);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+applyTheme(prefs.theme);
+applyFont(prefs.font);
+renderEvents();
+
+// ── PWA: Register Service Worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+</script>
+</body>
+</html>
